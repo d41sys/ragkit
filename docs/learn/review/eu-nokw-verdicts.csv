@@ -1,0 +1,50 @@
+id,answerable_from_cited_text,answer_correct,decoys_do_not_answer,verdict,note
+Q01,yes,yes,yes,ok,owner
+Q02,yes,yes,yes,ok,agent: Art 19(1) 'all TSOs performing the reserve replacement process pursuant to Part IV of Regulation (EU) 2017/1485'; Arts 20(1)/21(1)/22(1) say 'all TSOs'. Unique.
+Q03,yes,yes,yes,ok,owner
+Q04,yes,yes,yes,ok,agent: Art 21(5) 'modification ... pursuant to paragraph 1 and of the principles set in paragraph 2'; Art 20(5) says only paragraph 1; Art 19 has no modification clause. Unique.
+Q05,yes,yes,yes,ok,agent: Only Art 19(5) has 'at least one interconnected neighbouring TSO performing the replacement reserves process'. Unique.
+Q06,yes,yes,yes,ok,agent: Art 22(5) 'By one year after the approval ... at least for the Continental Europe synchronous area'. Unique.
+Q07,yes,yes,yes,ok,agent: Art 40(1)(b) 'single optimisation process'; Arts 41/42 have no single-optimisation clause.
+Q08,yes,yes,yes,ok,"agent: Art 42(2) 5 % / 10 % for new interconnectors; Art 41(2) is the 10 % market-based cap, not an economic-efficiency route."
+Q09,yes,yes,yes,ok,agent: Art 41(1)-(2) not more than one week ahead; 10 %. Art 40 is one day ahead with no cap; Art 42 is more than one week ahead.
+Q10,yes,yes,yes,ok,agent: Art 39(4) sharing of reserves valued on 'avoided costs of procuring balancing capacity'. Only article with that text.
+Q11,yes,yes,yes,ok,"agent: Art 38(4) FCR allocation allowed on DC interconnectors, reliability margin otherwise. Unique."
+Q12,yes,yes,yes,ok,agent: Art 38(8) 'allocation process based on economic efficiency analysis ... at least every year'. Art 42(6) has no frequency.
+Q13,yes,yes,yes,ok,"agent: Art 38(9) matches exactly. 2019/943 Art 17(3) (capacity free after intraday gate closure) is about unallocated capacity, not set-aside capacity left unused; not an equal answer."
+Q14,yes,yes,yes,ok,"agent: Art 147(1) 'control target ... enabling a TSO to perform the FRP by frequency restoration power interchange between LFC areas'. Art 166 (sharing) states no goal, so mapping is unique."
+Q15,yes,yes,yes,ok,agent: Art 146(1) quoted verbatim in answer.
+Q16,yes,yes,yes,ok,agent: Art 146(6) supports the answer; Art 147 has no equivalent cap.
+Q17,yes,yes,yes,ok,agent: Art 54(3) 'notified to the Commission and ACER together with relevant information ... reasons'; Art 36 has no notification paragraph.
+Q18,yes,yes,yes,ok,agent: Art 54(5) 'final investment decision until 2024' with conditions (a)-(d); all answer clauses supported.
+Q19,yes,yes,yes,ok,agent: Art 36(4) 'until 4 July 2019' with conditions (a)-(d); all answer clauses supported.
+Q20,yes,yes,yes,ok,"agent: Art 54(2)(c) 'ex ante review of the applicability of a tendering procedure'; Art 36(2)(c) 'assessment of the tendering procedure' (TSO vs DSO split is clear in the question). Dir 33 also has an ex ante tendering review but for EV charging points, not storage."
+Q21,yes,yes,yes,ok,agent: Art 31(5) only; no 'losses' text in Art 40 or elsewhere in the corpus (grep).
+Q22,yes,yes,yes,ok,agent: Art 40(1)(m) only article mentioning cybersecurity (grep); Art 31 lists no data/cyber task.
+Q23,yes,yes,yes,ok,agent: Art 40(1)(h) holds both halves (congestion rents + ITC payments). 2019/943 Art 49 only says TSOs receive compensation; Art 19 does not name who collects.
+Q24,yes,yes,yes,ok,agent: Art 31(4) names DSOs and RES or high-efficiency cogeneration. 2019/943 Art 12(2)/(4) is mandatory for RES under 400 kW and optional for small CHP and speaks of 'system operators' generally; mild overlap but 31(4) is the specific match.
+Q25,yes,yes,yes,ok,agent: Art 31(7) 'unless the regulatory authority has assessed ... economically not efficient and has granted a derogation'; fully integrated components clause is also there. Art 40(5)/(7) is the TSO equivalent.
+Q26,yes,yes,yes,ok,agent: 2015/1222 Art 32(4)(b)(iii) '15 months of the decision to launch a review'. 2019/943 Art 14(6) counts from approval of methodology (12 months); question anchors on decision to launch.
+Q27,yes,yes,yes,ok,agent: 2019/943 Art 14(6) 'no later than 12 months after approval of the methodology and assumptions'. 1222 Art 32 counts from launch decision.
+Q28,yes,yes,yes,ok,"agent: Art 14(5) 'ACER shall, within an additional three months, decide'. 1222 Art 32(4)(a) only lets regulators require amendments."
+Q29,yes,no,yes,fix,"agent: answer -> ""The Commission, after consulting ACER (Article 14(8)); likewise in Article 15(5), after also consulting stakeholders, when a TSO has not complied with the linear trajectory of the action plan."" (Art 15(5) says 'a transmission system operator has not complied with the linear trajectory', not 'a Member State misses'.)"
+Q30,yes,yes,yes,ok,"agent: 1222 Art 32(6) 'published by ENTSO for Electricity, or if launched in accordance with paragraph 1(d), by the participating TSO'; 1(d) = single regulatory authority or TSO. 943 Art 14 has no such publication duty."
+Q31,yes,yes,yes,ok,"agent: 2019/943 Art 14(2) 'Every three years, the ENTSO for Electricity shall report on structural congestions'. Unique."
+Q32,yes,yes,yes,ok,agent: Art 5(4) 200 kW from 1 Jan 2026; 5(2)(b) 400 kW supports the parenthesis. Art 12(5) is the dispatch sibling and the question is about balance responsibility.
+Q33,yes,yes,yes,ok,agent: Art 12(5) 200 kW from 1 Jan 2026; 12(2)(a) 400 kW supports the parenthesis. Art 5(4) is about balance responsibility.
+Q34,yes,yes,yes,ok,"agent: Art 5(2)(c) quoted nearly verbatim. Art 12(6) concerns priority dispatch, not subsidised plants."
+Q35,yes,yes,yes,ok,agent: Art 12(6) 'from the date on which the power-generating facility becomes subject to significant modifications ... at least where a new connection agreement is required or ... generation capacity ... is increased'. Supported.
+Q36,yes,yes,yes,ok,"agent: 1719 Art 56(3) supports every clause. 1222 Art 72(3)(b) covers explicit allocation of day-ahead/intraday time-frames, not long-term rights, so not equal."
+Q37,yes,yes,yes,ok,agent: 1222 Art 72(3)(c) and (d) support both clauses. 1719 Arts 53/56 concern long-term rights.
+Q38,yes,yes,yes,ok,agent: 1719 Art 53(2) 'concerned TSOs on the bidding zone border ... compensate ... with the market spread'; Art 53(1) 'prior to the day-ahead firmness deadline'. Art 56 is force majeure with a different payer/sum.
+Q39,yes,yes,yes,ok,agent: 1222 Art 72(2) 'made available to the market participants concerned through NEMOs' plus direct notice for explicit allocation. 1719 Art 56(2) names no channel.
+Q40,yes,yes,yes,ok,agent: 1719 Art 25(1) '48 hours ahead of the start of the delivery day ... Article 29 of Regulation (EU) 2015/1222'. Supported.
+Q41,yes,yes,yes,ok,agent: 1222 Art 73(3) 'no later than one week after the congestion incomes have been transferred'. 1719 Art 57 only cross-refers to Art 73; 943 Art 19 has no deadline.
+Q42,yes,yes,yes,ok,agent: 943 Art 19(2)(a)/(b); 'network investments' is in (b). 1222 Art 73 has no priority list.
+Q43,yes,yes,yes,ok,"agent: 943 Art 19(5) 'By 1 March each year, the regulatory authorities shall inform ACER and shall publish a report'. Unique."
+Q44,yes,yes,yes,ok,agent: 943 Art 8(4) 'Derogations may be granted only until 31 December 2024' and the 30-minute clause both supported. 2195 Art 53 gives no date.
+Q45,yes,yes,yes,ok,"agent: 2195 Art 53(3) 'in cooperation with the Agency and at least every three years, a cost-benefit analysis'. 943 Art 8 has no review frequency."
+Q46,yes,yes,no,fix,"agent: q -> ""What must accompany a grid company's proposal for an exemption allowing the price of delivered output to be pre-agreed in a deal for keeping resources on standby?"" Answer is supported by 2195 Art 16(6). But 2019/943 Art 6(14) (derogations from para 2 'price of balancing energy shall not be pre-determined in contracts for balancing capacity') also says what a proposal 'shall include' (measures to minimise specific products, demonstration of no significant inefficiencies); 'accompany' aligns with Art 16(6) 'accompanied with a justification demonstrating higher economic efficiency'. Residual overlap remains; drop if owner wants zero cross-act ambiguity."
+Q47,yes,yes,yes,ok,"agent: 1485 Art 166(4) 'providing TSO, receiving TSO or affected TSO ... may refuse ... power flows that violate the operational security limits'. Arts 176/147 have no refusal clause."
+Q48,yes,yes,yes,ok,agent: 1485 Art 166(6) 'Each control capability receiving TSO shall be responsible for coping with incidents and imbalances'. Unique.
+Q49,yes,yes,yes,ok,"agent: 1485 Art 176(4) HVDC operator follows instructions of reserve connecting or receiving TSO. Art 147(5)/146(5) say TSOs adjust HVDC flows (no operator/instruction wording); a weaker match, not equal."
