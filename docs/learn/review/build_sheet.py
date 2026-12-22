@@ -80,13 +80,24 @@ def article_text(doc_id):
 
 
 def collapsed_block(title, text):
-    return [f"<details><summary>{title}</summary>", "", "```text", text, "```", "", "</details>", ""]
+    return [
+        f"<details><summary>{title}</summary>",
+        "",
+        "```text",
+        text,
+        "```",
+        "",
+        "</details>",
+        "",
+    ]
 
 
 def main():
     questions = load_questions()
     cards = [question_card(i, q) for i, q in enumerate(questions, start=1)]
-    (HERE / "eu-nokw-sheet.md").write_text("# Review sheet: keyword-free EU questions\n\n" + "\n---\n\n".join(cards))
+    (HERE / "eu-nokw-sheet.md").write_text(
+        "# Review sheet: keyword-free EU questions\n\n" + "\n---\n\n".join(cards)
+    )
 
     verdicts = HERE / "eu-nokw-verdicts.csv"
     if verdicts.exists():
@@ -95,7 +106,16 @@ def main():
     else:
         with verdicts.open("w", newline="") as handle:
             writer = csv.writer(handle)
-            writer.writerow(["id", "answerable_from_cited_text", "answer_correct", "decoys_do_not_answer", "verdict", "note"])
+            writer.writerow(
+                [
+                    "id",
+                    "answerable_from_cited_text",
+                    "answer_correct",
+                    "decoys_do_not_answer",
+                    "verdict",
+                    "note",
+                ]
+            )
             for i in range(1, len(questions) + 1):
                 writer.writerow([f"Q{i:02d}", "", "", "", "", ""])
     print("wrote", len(questions), "cards")

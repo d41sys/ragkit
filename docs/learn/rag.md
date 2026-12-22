@@ -58,9 +58,11 @@ Chi phí tính từ cache lời gọi LLM `data/llm_cache/generation.jsonl` (cá
 import json
 import statistics
 
+
 def load_records(path):
     with open(path) as file:
         return [json.loads(line) for line in file]
+
 
 def prompt_tokens(usage):
     # prompt = token mới + token ghi vào cache + token đọc từ cache
@@ -68,6 +70,7 @@ def prompt_tokens(usage):
     written = usage.get("cache_creation_input_tokens", 0)
     read = usage.get("cache_read_input_tokens", 0)
     return fresh + written + read
+
 
 records = load_records("data/llm_cache/generation.jsonl")
 full_context = [record for record in records if record["kind"] == "FC"]
@@ -100,6 +103,7 @@ def cost(usage, with_cache):
         input_tokens = prompt_tokens(usage)
     return (input_tokens * 3 + output * 15) / 1_000_000
 
+
 costs_with_cache = [cost(record["usage"], with_cache=True) for record in full_context]
 costs_without_cache = [cost(record["usage"], with_cache=False) for record in full_context]
 
@@ -121,12 +125,23 @@ def is_chunk_prompt(record):
     # prompt ngắn (< 4500 ký tự) chứa chunk; prompt dài chứa điều nguyên văn
     return len(record["request"]["user"]) < 4500
 
+
 def summarize(name, calls):
     tokens = [prompt_tokens(call["usage"]) for call in calls]
     costs = [cost(call["usage"], with_cache=True) for call in calls]
     median_tokens = round(statistics.median(tokens))
     mean_cost = f"{statistics.mean(costs):.4f}"
-    print(name.ljust(16), "n =", len(calls), "| median input tokens =", median_tokens, "| mean cost =", mean_cost, "USD")
+    print(
+        name.ljust(16),
+        "n =",
+        len(calls),
+        "| median input tokens =",
+        median_tokens,
+        "| mean cost =",
+        mean_cost,
+        "USD",
+    )
+
 
 generation = [record for record in records if record["kind"] == "GEN"]
 chunk_calls = [record for record in generation if is_chunk_prompt(record)]
@@ -217,12 +232,20 @@ import statistics
 from functools import partial
 
 from ragkit.chunking import fixed, recursive, structured
+
 # _load_documents là hàm nội bộ của ragkit.cli (chưa có bản công khai)
 from ragkit.cli import EU_CORPUS_DIR, _load_documents as load_documents
 
 articles = load_documents(EU_CORPUS_DIR)
 article_sizes = [len(text) for _, text in articles]
-print("article chars: min", min(article_sizes), "| median", int(statistics.median(article_sizes)), "| max", max(article_sizes))
+print(
+    "article chars: min",
+    min(article_sizes),
+    "| median",
+    int(statistics.median(article_sizes)),
+    "| max",
+    max(article_sizes),
+)
 
 chunkers = {
     "fixed 500/50": partial(fixed, size=500, overlap=50),
@@ -235,7 +258,15 @@ for name, chunker in chunkers.items():
     for doc_id, text in articles:
         for chunk in chunker(text, doc_id):
             sizes.append(chunk.end - chunk.start)  # độ dài phần thân chunk
-    print(name.ljust(18), "chunks", len(sizes), "| median", int(statistics.median(sizes)), "| max", max(sizes))
+    print(
+        name.ljust(18),
+        "chunks",
+        len(sizes),
+        "| median",
+        int(statistics.median(sizes)),
+        "| max",
+        max(sizes),
+    )
 ```
 
 Kết quả:
@@ -251,8 +282,13 @@ Ví dụ cắt cụt: lấy top-5 chunk BM25 cho một câu hỏi, rồi xem m�
 
 ```python
 from ragkit.bm25 import BM25Index
+
 # các hàm _ dưới đây là nội bộ của ragkit.cli (chưa có bản công khai)
-from ragkit.cli import EU_CORPUS_DIR, _chunk_corpus as chunk_corpus, _load_documents as load_documents
+from ragkit.cli import (
+    EU_CORPUS_DIR,
+    _chunk_corpus as chunk_corpus,
+    _load_documents as load_documents,
+)
 
 articles = load_documents(EU_CORPUS_DIR)
 chunks = chunk_corpus(articles, "recursive", 500, 50)
@@ -292,7 +328,9 @@ article_context = context_block(article_passages)
 
 print("chunk context  :", len(chunk_context), "chars")
 print("parent articles:", [passage.article_id for passage in article_passages])
-print("article context:", len(article_context), "chars, ~", estimate_tokens(article_context), "tokens")
+print(
+    "article context:", len(article_context), "chars, ~", estimate_tokens(article_context), "tokens"
+)
 ```
 
 Kết quả:
@@ -343,9 +381,11 @@ Bão hoà tần suất: hệ số $f(k_1+1)/(f+k_1)$ khi độ dài chunk bằng
 ```python
 K1_VALUES = [0.9, 1.5, 3.0]
 
+
 def saturation(frequency, k1):
     # f * (k1 + 1) / (f + k1): tăng theo f nhưng không vượt trần k1 + 1
     return frequency * (k1 + 1) / (frequency + k1)
+
 
 header = ["f".rjust(3)]
 for k1 in K1_VALUES:
@@ -379,10 +419,12 @@ Phạt độ dài: đóng góp của MỘT lần khớp ($f=1$) khi chunk dài 0
 K1 = 1.5
 LENGTH_B = 0.75
 
+
 def one_occurrence_score(length_ratio):
     # tf = 1; length_ratio = độ dài chunk / độ dài trung bình
     length_norm = 1 - LENGTH_B + LENGTH_B * length_ratio
     return (K1 + 1) / (1 + K1 * length_norm)
+
 
 print("chunk length vs average -> score of ONE occurrence (k1=1.5, b=0.75)")
 for length_ratio in (0.5, 1, 2, 4):
@@ -405,8 +447,13 @@ IDF của repo so với công thức cổ điển, trên 934 chunk:
 import math
 
 from ragkit.bm25 import BM25Index
+
 # các hàm _ dưới đây là nội bộ của ragkit.cli (chưa có bản công khai)
-from ragkit.cli import EU_CORPUS_DIR, _chunk_corpus as chunk_corpus, _load_documents as load_documents
+from ragkit.cli import (
+    EU_CORPUS_DIR,
+    _chunk_corpus as chunk_corpus,
+    _load_documents as load_documents,
+)
 
 articles = load_documents(EU_CORPUS_DIR)
 chunks = chunk_corpus(articles, "recursive", 500, 50)
@@ -414,10 +461,12 @@ bm25 = BM25Index()
 bm25.add(chunks)
 print("N =", len(chunks), "chunks, avgdl =", round(bm25.avgdl, 1), "tokens")
 
+
 def classic_idf(df, n_chunks):
     if df == 0:
         return float("nan")  # công thức cổ điển không định nghĩa khi từ chưa xuất hiện
     return math.log((n_chunks - df + 0.5) / (df + 0.5))
+
 
 print("term".ljust(14), "df".rjust(4), "ragkit-idf".rjust(11), "classic-idf".rjust(12))
 for term in ("the", "shall", "of", "tso", "redispatching", "unbundling", "sodium"):
@@ -477,6 +526,7 @@ from ragkit.beir import FlatBM25, load_beir, ndcg_cut, recall_at
 
 data = load_beir("scifact", Path("data/raw/beir"), download=False)
 
+
 def evaluate(searcher):
     ndcg_scores = []
     recall_scores = []
@@ -486,6 +536,7 @@ def evaluate(searcher):
         ndcg_scores.append(ndcg_cut(ranked, data.qrels[query_id]))
         recall_scores.append(recall_at(ranked, data.qrels[query_id]))
     return np.mean(ndcg_scores), np.mean(recall_scores)
+
 
 print("scifact:", len(data.doc_ids), "documents,", len(data.queries), "queries")
 ```
@@ -503,9 +554,13 @@ from ragkit.analysis import lucene_english, lucene_length
 
 ladder = {
     "L0 ragkit default: [a-z0-9]+ tokens, k1 1.5, b .75": dict(k1=1.5, b=0.75),
-    "L3 + stop words + Porter stemmer (k1 1.5, b .75)": dict(k1=1.5, b=0.75, analyzer=lucene_english),
+    "L3 + stop words + Porter stemmer (k1 1.5, b .75)": dict(
+        k1=1.5, b=0.75, analyzer=lucene_english
+    ),
     "L4 Anserini params k1 .9, b .4": dict(k1=0.9, b=0.4, analyzer=lucene_english),
-    "L5 + Lucene lossy length norm": dict(k1=0.9, b=0.4, analyzer=lucene_english, length_fn=lucene_length),
+    "L5 + Lucene lossy length norm": dict(
+        k1=0.9, b=0.4, analyzer=lucene_english, length_fn=lucene_length
+    ),
 }
 
 for name, settings in ladder.items():
@@ -551,7 +606,11 @@ bge cần một *query instruction*: câu hỏi phải có tiền tố `'Represe
 
 ```python
 # các hàm _ dưới đây là nội bộ của ragkit.cli (chưa có bản công khai)
-from ragkit.cli import EU_CORPUS_DIR, _chunk_corpus as chunk_corpus, _load_documents as load_documents
+from ragkit.cli import (
+    EU_CORPUS_DIR,
+    _chunk_corpus as chunk_corpus,
+    _load_documents as load_documents,
+)
 from ragkit.embed import HashingEmbedder
 from ragkit.neural import bge_small
 
@@ -586,14 +645,19 @@ candidates = {
 
 query_hashing = hashing.embed([query])[0]
 query_bge_instruction = bge.embed_query(query)  # có tiền tố hướng dẫn của bge
-query_bge_plain = bge.embed([query])[0]         # không có tiền tố
+query_bge_plain = bge.embed([query])[0]  # không có tiền tố
 
 print("passage".ljust(30), "hashing".ljust(9), "bge+instr".ljust(11), "bge plain")
 for name, passage in candidates.items():
     hashing_score = query_hashing @ hashing.embed([passage])[0]
     instruction_score = query_bge_instruction @ bge.embed([passage])[0]
     plain_score = query_bge_plain @ bge.embed([passage])[0]
-    print(name.ljust(30), f"{hashing_score:.3f}".ljust(9), f"{instruction_score:.3f}".ljust(11), f"{plain_score:.3f}")
+    print(
+        name.ljust(30),
+        f"{hashing_score:.3f}".ljust(9),
+        f"{instruction_score:.3f}".ljust(11),
+        f"{plain_score:.3f}",
+    )
 ```
 
 Kết quả:
@@ -615,8 +679,13 @@ Ba điều đọc ra:
 
 ```python
 from ragkit.bm25 import BM25Index
+
 # các hàm _ dưới đây là nội bộ của ragkit.cli (chưa có bản công khai)
-from ragkit.cli import EU_CORPUS_DIR, _chunk_corpus as chunk_corpus, _load_documents as load_documents
+from ragkit.cli import (
+    EU_CORPUS_DIR,
+    _chunk_corpus as chunk_corpus,
+    _load_documents as load_documents,
+)
 from ragkit.embed import HashingEmbedder
 from ragkit.neural import bge_small
 
@@ -646,6 +715,7 @@ Bước 2 chạy tiếp ngay sau bước 1: hàm `rank_articles` (top-10 chunk g
 ```python
 import numpy as np
 
+
 def rank_articles(system, query):
     if system == "bm25":
         scores = bm25.score_all(query)
@@ -656,6 +726,7 @@ def rank_articles(system, query):
     best_chunks = np.argsort(-scores, kind="stable")[:10]
     # top-10 chunk -> các điều khác nhau, giữ thứ tự xuất hiện đầu tiên
     return list(dict.fromkeys(chunks[i].doc_id for i in best_chunks))
+
 
 query = "Who must tell the network operator before going offline?"
 for system in ("bm25", "hashing", "bge-small"):
@@ -685,12 +756,20 @@ reciprocal_rank = {}
 
 for system in systems:
     rankings = [rank_articles(system, question.text) for question in questions]
-    recall5[system] = [recall_at_k(ranking, question.relevant, 5) for ranking, question in zip(rankings, questions)]
-    reciprocal_rank[system] = [mrr(ranking, question.relevant) for ranking, question in zip(rankings, questions)]
+    recall5[system] = [
+        recall_at_k(ranking, question.relevant, 5) for ranking, question in zip(rankings, questions)
+    ]
+    reciprocal_rank[system] = [
+        mrr(ranking, question.relevant) for ranking, question in zip(rankings, questions)
+    ]
 
 print("system".ljust(10), "R@5  ", "MRR")
 for system in systems:
-    print(system.ljust(10), f"{np.mean(recall5[system]):.3f}", f"{np.mean(reciprocal_rank[system]):.3f}")
+    print(
+        system.ljust(10),
+        f"{np.mean(recall5[system]):.3f}",
+        f"{np.mean(reciprocal_rank[system]):.3f}",
+    )
 ```
 
 Kết quả (đầu ra thật):
@@ -736,8 +815,13 @@ Khớp `docs/sota-runs/neural_eu.txt` (dense 0,786 / 0,648 trên 42 câu gốc).
 import re
 
 from ragkit.bm25 import BM25Index
+
 # các hàm _ dưới đây là nội bộ của ragkit.cli (chưa có bản công khai)
-from ragkit.cli import EU_CORPUS_DIR, _chunk_corpus as chunk_corpus, _load_documents as load_documents
+from ragkit.cli import (
+    EU_CORPUS_DIR,
+    _chunk_corpus as chunk_corpus,
+    _load_documents as load_documents,
+)
 
 articles = load_documents(EU_CORPUS_DIR)
 chunks = chunk_corpus(articles, "recursive", 500, 50)
@@ -786,15 +870,19 @@ Bước 3 chạy tiếp ngay sau bước 2 (dùng lại `bm25`, `rare` và hai m
 ```python
 import numpy as np
 
+
 def hashing_scores(query):
     return hashing_matrix @ hashing.embed([query])[0]
+
 
 def bge_scores(query):
     return bge_matrix @ bge.embed_query(query)
 
+
 def in_top5(scores, acronym):
     top5 = np.argsort(-scores)[:5]
     return any(re.search(rf"\b{acronym}\b", texts[i]) for i in top5)
+
 
 scorers = {"bm25": bm25.score_all, "hashing": hashing_scores, "bge": bge_scores}
 for name, scorer in scorers.items():
@@ -827,8 +915,13 @@ Cùng một câu hỏi, điểm top-20 của ba hệ thống (đầu ra thật):
 
 ```python
 from ragkit.bm25 import BM25Index
+
 # các hàm _ dưới đây là nội bộ của ragkit.cli (chưa có bản công khai)
-from ragkit.cli import EU_CORPUS_DIR, _chunk_corpus as chunk_corpus, _load_documents as load_documents
+from ragkit.cli import (
+    EU_CORPUS_DIR,
+    _chunk_corpus as chunk_corpus,
+    _load_documents as load_documents,
+)
 from ragkit.dense import DenseIndex
 from ragkit.embed import HashingEmbedder
 from ragkit.neural import bge_small
@@ -857,8 +950,12 @@ bm25_scores = [score for _, score in bm25.search(query, 20)]
 hashing_scores = [score for _, score in hashing_index.search(query, 20)]
 bge_scores = sorted((bge_matrix @ bge.embed_query(query)).tolist(), reverse=True)[:20]
 
+
 def show(name, scores):
-    print(name.ljust(10), [round(score, 3) for score in scores[:5]], "... 20th", round(scores[19], 3))
+    print(
+        name.ljust(10), [round(score, 3) for score in scores[:5]], "... 20th", round(scores[19], 3)
+    )
+
 
 show("BM25", bm25_scores)
 show("hashing", hashing_scores)
@@ -887,14 +984,26 @@ $$\text{RRF}(d)=\sum_{r\in\text{rankings}}\frac{1}{k+\text{rank}_r(d)},\quad k=6
 from ragkit.chunking import Chunk
 from ragkit.hybrid import rrf, weighted_fusion
 
+
 def make_chunk(chunk_id):
     # chunk rỗng: fusion chỉ cần id để nhận biết
     return Chunk(chunk_id, chunk_id, "", 0, 0)
 
+
 # BM25: x là điểm ngoại lai rất lớn
-bm25_list = [(make_chunk("x"), 30.0), (make_chunk("y"), 10.2), (make_chunk("z"), 10.0), (make_chunk("w"), 9.8)]
+bm25_list = [
+    (make_chunk("x"), 30.0),
+    (make_chunk("y"), 10.2),
+    (make_chunk("z"), 10.0),
+    (make_chunk("w"), 9.8),
+]
 # dense: x đứng CUỐI
-dense_list = [(make_chunk("z"), 0.80), (make_chunk("y"), 0.79), (make_chunk("w"), 0.70), (make_chunk("x"), 0.30)]
+dense_list = [
+    (make_chunk("z"), 0.80),
+    (make_chunk("y"), 0.79),
+    (make_chunk("w"), 0.70),
+    (make_chunk("x"), 0.30),
+]
 
 convex = weighted_fusion(bm25_list, dense_list, 0.5)
 reciprocal_rank = rrf([bm25_list, dense_list])
@@ -928,7 +1037,15 @@ embedding_cache = Path("/tmp/ragkit_emb")  # bản sao ngoài repo, để không
 
 for dataset in ("scifact", "arguana"):
     run = run_beir_neural(dataset, beir_dir, "hybrid", cache_dir=embedding_cache, download=False)
-    print(dataset, ":", len(run.data.queries), "queries,", len(run.data.doc_ids), "docs, alpha =", run.alpha)
+    print(
+        dataset,
+        ":",
+        len(run.data.queries),
+        "queries,",
+        len(run.data.doc_ids),
+        "docs, alpha =",
+        run.alpha,
+    )
     for system, result in run.results.items():
         ndcg = np.mean(result.ndcg)
         recall = np.mean(result.recall)
@@ -985,8 +1102,13 @@ Bước 1: dựng BM25, bge, cross-encoder và hai hàm lấy top-100 chunk:
 import numpy as np
 
 from ragkit.bm25 import BM25Index
+
 # các hàm _ dưới đây là nội bộ của ragkit.cli (chưa có bản công khai)
-from ragkit.cli import EU_CORPUS_DIR, _chunk_corpus as chunk_corpus, _load_documents as load_documents
+from ragkit.cli import (
+    EU_CORPUS_DIR,
+    _chunk_corpus as chunk_corpus,
+    _load_documents as load_documents,
+)
 from ragkit.modelsignals import CrossEncoderScorer
 from ragkit.neural import bge_small
 
@@ -999,14 +1121,17 @@ bge = bge_small()
 bge_matrix = bge.embed([chunk.text for chunk in chunks])
 cross_encoder = CrossEncoderScorer()
 
+
 def bm25_top100(query):
     # trả về (vị trí chunk, điểm), tốt nhất trước
     return [(position_of[chunk.id], score) for chunk, score in bm25.search(query, 100)]
+
 
 def bge_top100(query):
     scores = bge_matrix @ bge.embed_query(query)
     best = np.argsort(-scores)[:100]
     return [(int(i), float(scores[i])) for i in best]
+
 
 print("chunks:", len(chunks), "| bge matrix:", bge_matrix.shape)
 ```
@@ -1029,15 +1154,18 @@ PICKS = (
     "May a third-party firm that bundles households",
 )
 
+
 def article_ranking(hits):
     # chunk -> điều, giữ thứ tự xuất hiện đầu tiên
     return list(dict.fromkeys(chunks[i].doc_id for i, _ in hits))
+
 
 def gold_rank(article_ids, gold):
     for position, article_id in enumerate(article_ids, start=1):
         if article_id in gold:
             return position
     return None
+
 
 picked = [item for item in read_jsonl(EU_QA_PATH) if item["q"].startswith(PICKS)]
 print("picked questions:", len(picked))
@@ -1054,11 +1182,13 @@ Bước 3 chạy tiếp ngay sau bước 2: với từng câu hỏi, hạng củ
 ```python
 from ragkit.neural import rerank_head, rrf_fuse
 
+
 def rerank_top20(question, fused):
     top20 = fused[:20]
     ce_scores = cross_encoder.score(question, [chunks[i].text for i, _ in top20])
     score_of = {i: score for (i, _), score in zip(top20, ce_scores)}
     return rerank_head(fused, score_of, 20)
+
 
 for item in picked:
     question = item["q"]
@@ -1068,12 +1198,15 @@ for item in picked:
     fused = rrf_fuse([bm25_hits, bge_hits])
     reranked = rerank_top20(question, fused)
     print(question[:70], "... gold =", sorted(gold))
-    print("   gold article rank:", {
-        "bm25": gold_rank(article_ranking(bm25_hits), gold),
-        "bge": gold_rank(article_ranking(bge_hits), gold),
-        "rrf hybrid": gold_rank(article_ranking(fused), gold),
-        "hybrid+ce@20": gold_rank(article_ranking(reranked), gold),
-    })
+    print(
+        "   gold article rank:",
+        {
+            "bm25": gold_rank(article_ranking(bm25_hits), gold),
+            "bge": gold_rank(article_ranking(bge_hits), gold),
+            "rrf hybrid": gold_rank(article_ranking(fused), gold),
+            "hybrid+ce@20": gold_rank(article_ranking(reranked), gold),
+        },
+    )
 ```
 
 Kết quả:
@@ -1102,7 +1235,11 @@ print("cross-encoder: 20 pairs in", round(time.perf_counter() - start, 3), "s")
 
 start = time.perf_counter()
 bge.embed_query(question)
-print("bi-encoder   : 1 query in", round(time.perf_counter() - start, 3), "s (ma trận chunk đã tính sẵn)")
+print(
+    "bi-encoder   : 1 query in",
+    round(time.perf_counter() - start, 3),
+    "s (ma trận chunk đã tính sẵn)",
+)
 ```
 
 Kết quả:
@@ -1129,6 +1266,7 @@ import numpy as np
 
 from ragkit.analysis import lucene_english
 from ragkit.beir import FlatBM25, Reranked, load_beir, ndcg_cut
+
 # _flat_chunks là hàm nội bộ của ragkit.beir (chưa có bản công khai)
 from ragkit.beir import _flat_chunks as flat_chunks
 from ragkit.rerank import LexicalReranker
@@ -1137,6 +1275,7 @@ data = load_beir("scifact", Path("data/raw/beir"), download=False)
 first_stage = FlatBM25(data, k1=0.9, b=0.4, analyzer=lucene_english)
 chunks_by_id = {chunk.id: chunk for chunk in flat_chunks(data)}
 
+
 def mean_ndcg(searcher):
     scores = []
     for query_id, text in data.queries.items():
@@ -1144,6 +1283,7 @@ def mean_ndcg(searcher):
         ranked = [doc_id for doc_id, _ in hits]
         scores.append(ndcg_cut(ranked, data.qrels[query_id]))
     return np.mean(scores)
+
 
 print("first stage (BM25-lucene)".ljust(38), f"nDCG@10 {mean_ndcg(first_stage):.3f}")
 ```
@@ -1160,6 +1300,7 @@ first stage (BM25-lucene)              nDCG@10 0.678
 def with_lexical_rerank(**weights):
     reranker = LexicalReranker(k1=0.9, b=0.4, analyzer=lucene_english, **weights)
     return Reranked(first_stage, chunks_by_id, reranker)
+
 
 variants = {
     "coverage only": dict(weight_coverage=1, weight_proximity=0, weight_bm25=0),
@@ -1209,11 +1350,24 @@ import math
 
 from ragkit.eval import dcg_at_k, mrr, ndcg_at_k, recall_at_k
 
+
 def discount(rank):
     # hạng càng sâu, mỗi tài liệu liên quan càng đáng giá ít
     return 1 / math.log2(rank + 1)
 
-ranked = ["n1", "R1", "n2", "R2", "n3", "n4", "n5", "n6", "R3", "n7"]  # 3 tài liệu liên quan ở hạng 2, 4, 9
+
+ranked = [
+    "n1",
+    "R1",
+    "n2",
+    "R2",
+    "n3",
+    "n4",
+    "n5",
+    "n6",
+    "R3",
+    "n7",
+]  # 3 tài liệu liên quan ở hạng 2, 4, 9
 relevant = {"R1", "R2", "R3"}
 
 dcg_by_hand = discount(2) + discount(4) + discount(9)
@@ -1221,9 +1375,19 @@ ideal_by_hand = discount(1) + discount(2) + discount(3)
 
 print("DCG  by hand", f"{dcg_by_hand:.4f}", "| dcg_at_k", f"{dcg_at_k(ranked, relevant, 10):.4f}")
 print("IDCG by hand", f"{ideal_by_hand:.4f}")
-print("nDCG by hand", f"{dcg_by_hand / ideal_by_hand:.4f}", "| ndcg_at_k", f"{ndcg_at_k(ranked, relevant, 10):.4f}")
+print(
+    "nDCG by hand",
+    f"{dcg_by_hand / ideal_by_hand:.4f}",
+    "| ndcg_at_k",
+    f"{ndcg_at_k(ranked, relevant, 10):.4f}",
+)
 print("MRR", f"{mrr(ranked, relevant):.3f}")
-print("Recall@5", f"{recall_at_k(ranked, relevant, 5):.3f}", "| Recall@10", f"{recall_at_k(ranked, relevant, 10):.3f}")
+print(
+    "Recall@5",
+    f"{recall_at_k(ranked, relevant, 5):.3f}",
+    "| Recall@10",
+    f"{recall_at_k(ranked, relevant, 10):.3f}",
+)
 print("discount at ranks 1, 2, 3, 5, 10:", [round(discount(rank), 3) for rank in (1, 2, 3, 5, 10)])
 ```
 
@@ -1243,7 +1407,7 @@ from ragkit.beir import ndcg_cut
 from ragkit.eval import ndcg_at_k
 
 gains = {"A": 2, "B": 1}  # nhãn nhiều mức: A liên quan hơn B
-ranked = ["B", "A"]      # xếp ngược
+ranked = ["B", "A"]  # xếp ngược
 
 print("ragkit.eval.ndcg_at_k (gain 2^rel - 1):", f"{ndcg_at_k(ranked, gains, 10):.4f}")
 print("beir.ndcg_cut (trec_eval, gain rel)   :", f"{ndcg_cut(ranked, gains, 10):.4f}")
@@ -1262,7 +1426,12 @@ Bước 1: chạy BM25 và hybrid trên 42 câu, lấy Recall@5 của từng câ
 
 ```python
 # các hàm _ dưới đây là nội bộ của ragkit.cli (chưa có bản công khai)
-from ragkit.cli import EU_CORPUS_DIR, EU_QA_PATH, _load_documents as load_documents, _read_jsonl as read_jsonl
+from ragkit.cli import (
+    EU_CORPUS_DIR,
+    EU_QA_PATH,
+    _load_documents as load_documents,
+    _read_jsonl as read_jsonl,
+)
 from ragkit.ctxprefix import bm25_retriever, build_chunks, hybrid_retriever
 from ragkit.eval import recall_at_k
 from ragkit.lexical import questions_from_records
@@ -1273,8 +1442,12 @@ chunks = build_chunks(articles, prefix=False)
 search_bm25 = bm25_retriever(chunks)
 search_hybrid = hybrid_retriever(chunks)  # BM25 + hashing, gộp bằng RRF
 
-bm25_recalls = [recall_at_k(search_bm25(question.text), question.relevant, 5) for question in questions]
-hybrid_recalls = [recall_at_k(search_hybrid(question.text), question.relevant, 5) for question in questions]
+bm25_recalls = [
+    recall_at_k(search_bm25(question.text), question.relevant, 5) for question in questions
+]
+hybrid_recalls = [
+    recall_at_k(search_hybrid(question.text), question.relevant, 5) for question in questions
+]
 
 print("questions:", len(questions), "| chunks:", len(chunks))
 ```
@@ -1323,6 +1496,7 @@ Chênh −0,071 nhưng khoảng tin cậy chứa 0, và **35 trong 42 câu hoà*
 
 ```python
 from ragkit.chunking import recursive
+
 # _load_documents là hàm nội bộ của ragkit.cli (chưa có bản công khai)
 from ragkit.cli import EU_CORPUS_DIR, _load_documents as load_documents
 from ragkit.ctxprefix import with_context_prefix
@@ -1358,7 +1532,12 @@ from ragkit.ctxprefix import FLOOR_RECALL5, SATURATION_RECALL5, evaluate_set
 from ragkit.lexical import questions_from_records
 
 articles = load_documents(EU_CORPUS_DIR)
-question_sets = {"fresh 29": EU_FRESH_QA_PATH, "hard 39": EU_HARD_QA_PATH, "nokw 49": EU_NOKW_QA_PATH}
+question_sets = {
+    "fresh 29": EU_FRESH_QA_PATH,
+    "hard 39": EU_HARD_QA_PATH,
+    "nokw 49": EU_NOKW_QA_PATH,
+}
+
 
 def guard_label(recall5):
     # chốt chặn đăng ký trước: bộ quá dễ hoặc quá khó thì kết luận vô nghĩa
@@ -1368,13 +1547,21 @@ def guard_label(recall5):
         return "TOO HARD"
     return "valid"
 
+
 results = {}
 for label, path in question_sets.items():
     questions = questions_from_records(read_jsonl(path))
     results[label] = evaluate_set(articles, questions, label)
     base = results[label].results[("bm25", "base")]
     recall5 = float(np.mean(base.scores["r5"]))
-    print(label.ljust(9), "n =", len(questions), "| BM25 base R@5", f"{recall5:.3f}", guard_label(recall5))
+    print(
+        label.ljust(9),
+        "n =",
+        len(questions),
+        "| BM25 base R@5",
+        f"{recall5:.3f}",
+        guard_label(recall5),
+    )
 ```
 
 Kết quả:
@@ -1395,7 +1582,14 @@ for label, result in results.items():
     prefixed = result.results[("bm25", "prefix")]
     mean, low, high = paired_mrr(result, "bm25")
     print(label)
-    print("   wrong-act: base", sum(base.wrong_act), "prefix", sum(prefixed.wrong_act), "of", len(base.wrong_act))
+    print(
+        "   wrong-act: base",
+        sum(base.wrong_act),
+        "prefix",
+        sum(prefixed.wrong_act),
+        "of",
+        len(base.wrong_act),
+    )
     print("   paired dMRR", f"{mean:+.3f}", f"[{low:+.3f}, {high:+.3f}]")
 ```
 
@@ -1501,6 +1695,7 @@ Chuẩn bị dữ liệu dùng chung cho phần này, hai bước. Bước 1: đ
 
 ```python
 from ragkit.abstention import collect_signals
+
 # các hàm _ dưới đây là nội bộ của ragkit.cli (chưa có bản công khai)
 from ragkit.cli import EU_CORPUS_DIR, EU_QA_PATH, EU_UNANSWERABLE_PATH
 from ragkit.cli import _load_documents as load_documents, _read_jsonl as read_jsonl
@@ -1533,21 +1728,26 @@ import re
 
 import numpy as np
 
+
 def question_of(record):
     # câu hỏi nằm giữa "QUESTION:" và "CONTEXT:" trong prompt
     match = re.match(r"QUESTION: (.*?)\n\nCONTEXT:", record["request"]["user"], re.S)
     return match.group(1).strip()
 
+
 def parse_reply(reply):
     # lấy khối JSON từ dấu { đầu tới dấu } cuối
     return json.loads(reply[reply.find("{") : reply.rfind("}") + 1])
+
 
 first_suff_call = {}
 with open("data/llm_cache/generation.jsonl") as file:
     for line in file:
         record = json.loads(line)
         if record["kind"] == "SUFF":
-            first_suff_call.setdefault(question_of(record), record)  # giữ bản ghi đầu tiên của mỗi câu hỏi
+            first_suff_call.setdefault(
+                question_of(record), record
+            )  # giữ bản ghi đầu tiên của mỗi câu hỏi
 
 all_questions = [record["q"] for record in answerable_records] + unanswerable_questions
 replies = [parse_reply(first_suff_call[question.strip()]["reply"]) for question in all_questions]
@@ -1569,6 +1769,7 @@ Các khối `python` còn lại của phần này chạy nối tiếp hai bướ
 ```python
 from ragkit.abstention import auroc
 
+
 def count_pairs(scores):
     answerable_scores = scores[is_answerable][:, None]
     unanswerable_scores = scores[~is_answerable][None, :]
@@ -1576,11 +1777,17 @@ def count_pairs(scores):
     ties = int((answerable_scores == unanswerable_scores).sum())
     return wins, ties, answerable_scores.size * unanswerable_scores.size
 
+
 signals = {"SUFF.confidence": confidence, "reader qa_answerable": reader}
 for name, scores in signals.items():
     wins, ties, total = count_pairs(scores)
     print(name, ":", wins, "wins,", ties, "ties,", total - wins - ties, "losses of", total, "pairs")
-    print("   (wins + ties/2) / total =", f"{(wins + ties / 2) / total:.3f}", "| ragkit.auroc =", f"{auroc(scores, is_answerable):.3f}")
+    print(
+        "   (wins + ties/2) / total =",
+        f"{(wins + ties / 2) / total:.3f}",
+        "| ragkit.auroc =",
+        f"{auroc(scores, is_answerable):.3f}",
+    )
 ```
 
 Kết quả:
@@ -1606,7 +1813,15 @@ for name in ("query_support", "dense_top", "ce_top", "qa_answerable"):
     answered, n_answerable, abstained, n_unanswerable = accept_counts(accepted, is_answerable)
     area = auroc(scores, is_answerable)
     balanced = balanced_accuracy(accepted, is_answerable)
-    print(name.ljust(14), f"AUROC {area:.3f}", "| answered", f"{answered}/{n_answerable}".ljust(6), "abstained", f"{abstained}/{n_unanswerable}".ljust(6), f"balanced acc {balanced:.3f}")
+    print(
+        name.ljust(14),
+        f"AUROC {area:.3f}",
+        "| answered",
+        f"{answered}/{n_answerable}".ljust(6),
+        "abstained",
+        f"{abstained}/{n_unanswerable}".ljust(6),
+        f"balanced acc {balanced:.3f}",
+    )
 ```
 
 Kết quả:
@@ -1642,14 +1857,25 @@ reader_and_confidence = np.column_stack([reader, confidence])
 gates = {
     "reader (CV threshold)": cross_validated_accept(reader, is_answerable, k=5, seed=0).accepted,
     "suff (binary verdict)": verdict,
-    "stack (nested CV)": nested_cv_logistic(reader_and_confidence, is_answerable, k=5, seed=0).accepted,
-    "conf-only (CV) [post-hoc]": cross_validated_accept(confidence, is_answerable, k=5, seed=0).accepted,
+    "stack (nested CV)": nested_cv_logistic(
+        reader_and_confidence, is_answerable, k=5, seed=0
+    ).accepted,
+    "conf-only (CV) [post-hoc]": cross_validated_accept(
+        confidence, is_answerable, k=5, seed=0
+    ).accepted,
 }
 
 for name, accepted in gates.items():
     answered, n_answerable, abstained, n_unanswerable = accept_counts(accepted, is_answerable)
     balanced = balanced_accuracy(accepted, is_answerable)
-    print(name.ljust(26), "answered", f"{answered}/{n_answerable}".ljust(6), "abstained", f"{abstained}/{n_unanswerable}".ljust(6), f"bal.acc {balanced:.3f}")
+    print(
+        name.ljust(26),
+        "answered",
+        f"{answered}/{n_answerable}".ljust(6),
+        "abstained",
+        f"{abstained}/{n_unanswerable}".ljust(6),
+        f"bal.acc {balanced:.3f}",
+    )
 ```
 
 Kết quả:
